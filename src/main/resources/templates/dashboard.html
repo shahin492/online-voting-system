@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            background-image: 
+                radial-gradient(at 80% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 0% 50%, hsla(225,39%,20%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, hsla(339,49%,20%,1) 0, transparent 50%);
+            min-height: 100vh;
+            color: #f8fafc;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 50px;
+            backdrop-filter: blur(20px);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .voter-name {
+            background: linear-gradient(135deg, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .candidate-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Ambient glow behind cards */
+        .candidate-card::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%; height: 80%;
+            background: inherit;
+            filter: blur(30px);
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.4s;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .candidate-card:hover::before {
+            opacity: 0.5;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+            transform: rotate(-5deg);
+            transition: transform 0.4s;
+        }
+
+        .candidate-card:hover .avatar {
+            transform: rotate(0deg) scale(1.1);
+        }
+
+        /* Distinct styling for the candidates */
+        .candidate-card:nth-child(1) .avatar {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        .candidate-card:nth-child(1) .vote-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .candidate-card:nth-child(2) .avatar {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        .candidate-card:nth-child(2) .vote-btn {
+            background: linear-gradient(135deg, #10b981, #047857);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .candidate-card:nth-child(3) .avatar {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(244, 63, 94, 0.3);
+        }
+        .candidate-card:nth-child(3) .vote-btn {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            box-shadow: 0 8px 16px rgba(244, 63, 94, 0.3);
+        }
+
+        .candidate-card:nth-child(n+4) .avatar {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+        .candidate-card:nth-child(n+4) .vote-btn {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.3);
+        }
+
+        .candidate-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+
+        .vote-btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vote-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .vote-btn:hover::after {
+            left: 100%;
+        }
+
+        .vote-btn:active {
+            transform: translateY(1px);
+        }
+
+        form {
+            width: 100%;
+        }
+
+        .icon {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Welcome, <span class="voter-name" th:text="${voter.name}"></span>!</h2>
+        <p class="subtitle">Select a candidate to securely cast your vote</p>
+    </div>
+
+    <div class="candidates-grid">
+        <div class="candidate-card" th:each="c : ${candidates}">
+            <div class="avatar" th:text="${#strings.substring(c.name, 0, 1)}">C</div>
+            <div class="candidate-name" th:text="${c.name}">Candidate Name</div>
+            <form action="/vote" method="post">
+                <input type="hidden" name="voterId" th:value="${voter.id}">
+                <input type="hidden" name="candidateId" th:value="${c.id}">
+                <button type="submit" class="vote-btn">
+                    <span class="icon">✓</span> Vote Now
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
