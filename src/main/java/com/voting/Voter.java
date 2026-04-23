@@ -11,6 +11,13 @@ public class Voter {
     private String voterId;
     private boolean hasVoted = false;
 
+    public Voter() {}
+
+    public Voter(String voterId, String name) {
+        this.voterId = voterId;
+        this.name = name;
+    }
+
     // Getters and Setters
     public Long getId() { return id; }
     public String getName() { return name; }

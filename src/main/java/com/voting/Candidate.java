@@ -11,4 +11,9 @@ public class Candidate {
     private Long id;
     private String name;
     private int voteCount = 0;
+    public Candidate() {}
+
+    public Candidate(String name) {
+        this.name = name;
+    }
 }
