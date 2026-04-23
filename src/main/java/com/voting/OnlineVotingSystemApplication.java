@@ -15,16 +15,27 @@ public class OnlineVotingSystemApplication {
 	@Bean
 	public CommandLineRunner dataLoader(VoterRepository voterRepo, CandidateRepository candidateRepo) {
 		return args -> {
-			if (voterRepo.count() == 0) {
+			System.out.println("--- Loading Demo Data ---");
+			if (voterRepo.findByVoterId("101") == null) {
 				voterRepo.save(new Voter("101", "Md. Shahin Mia"));
-				voterRepo.save(new Voter("102", "Rafiqul Islam"));
-				voterRepo.save(new Voter("103", "Kamal Hossain"));
+				System.out.println("Voter 101 added");
 			}
+			if (voterRepo.findByVoterId("102") == null) {
+				voterRepo.save(new Voter("102", "Rafiqul Islam"));
+				System.out.println("Voter 102 added");
+			}
+			if (voterRepo.findByVoterId("103") == null) {
+				voterRepo.save(new Voter("103", "Kamal Hossain"));
+				System.out.println("Voter 103 added");
+			}
+			
 			if (candidateRepo.count() == 0) {
 				candidateRepo.save(new Candidate("Candidate A"));
 				candidateRepo.save(new Candidate("Candidate B"));
 				candidateRepo.save(new Candidate("Candidate C"));
+				System.out.println("Candidates added");
 			}
+			System.out.println("--- Data Loading Complete ---");
 		};
 	}
 }
